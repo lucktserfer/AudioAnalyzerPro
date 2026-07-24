@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<title>
+AudioAnalyzer Pro Online
+</title>
+
+
+<style>
+
+body {
+
+background:#0d0d0d;
+color:white;
+font-family:Arial;
+margin:0;
+
+}
+
+
+.container {
+
+max-width:1000px;
+margin:40px auto;
+padding:30px;
+
+}
+
+
+h1 {
+
+text-align:center;
+color:#00ffff;
+
+}
+
+
+.upload {
+
+border:3px dashed #555;
+padding:60px;
+text-align:center;
+border-radius:20px;
+
+}
+
+
+button {
+
+margin-top:30px;
+padding:15px 50px;
+font-size:20px;
+background:#00aaaa;
+color:white;
+border:0;
+border-radius:10px;
+
+}
+
+
+.grid {
+
+display:grid;
+grid-template-columns:
+repeat(auto-fit,minmax(250px,1fr));
+
+gap:20px;
+
+margin-top:30px;
+
+}
+
+
+.card {
+
+background:#1d1d1d;
+padding:25px;
+border-radius:15px;
+
+}
+
+
+.value {
+
+font-size:28px;
+color:#00ffff;
+
+}
+
+
+.warning {
+
+color:#ffaa00;
+
+}
+
+
+.good {
+
+color:#55ff88;
+
+}
+
+
+.danger {
+
+color:#ff5555;
+
+}
+
+
+a {
+
+color:#00ffff;
+
+}
+
+</style>
+
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+<h1>
+🎧 AudioAnalyzer Pro
+</h1>
+
+
+<div class="upload">
+
+
+<input
+id="file"
+type="file"
+accept=".wav,.mp3,.flac"
+>
+
+
+<br>
+
+
+<button onclick="analyze()">
+
+Analyze Track
+
+</button>
+
+
+</div>
+
+
+
+<div id="dashboard"
+style="display:none">
+
+
+<div class="grid">
+
+
+<div class="card">
+
+<h2>
+Loudness
+</h2>
+
+<div id="loudness"></div>
+
+</div>
+
+
+
+<div class="card">
+
+<h2>
+Music
+</h2>
+
+<div id="music"></div>
+
+</div>
+
+
+
+<div class="card">
+
+<h2>
+Stereo
+</h2>
+
+<div id="stereo"></div>
+
+</div>
+
+
+
+<div class="card">
+
+<h2>
+AI Feedback
+</h2>
+
+<div id="feedback"></div>
+
+</div>
+
+
+
+</div>
+
+
+
+<div class="card">
+
+<h2>
+Reports
+</h2>
+
+
+<a id="json">
+Download JSON
+</a>
+
+<br><br>
+
+<a id="html">
+Open HTML Report
+</a>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+
+
+<script>
+
+
+async function analyze(){
+
+
+let file =
+document
+.getElementById("file")
+.files[0];
+
+
+if(!file){
+
+alert(
+"Choose audio file"
+);
+
+return;
+
+}
+
+
+let form =
+new FormData();
+
+
+form.append(
+"file",
+file
+);
+
+
+
+let response =
+await fetch(
+"/analyze",
+{
+
+method:"POST",
+
+body:form
+
+}
+);
+
+
+
+let data =
+await response.json();
+
+
+let r=data.report;
+
+
+
+document
+.getElementById(
+"dashboard"
+)
+.style.display="block";
+
+
+
+document
+.getElementById(
+"loudness"
+)
+.innerHTML=
+
+`
+
+LUFS:
+<div class="value">
+${r.loudness.LUFS_integrated.toFixed(2)}
+</div>
+
+Peak:
+${r.mastering.true_peak_dBTP.toFixed(2)} dBTP
+
+`;
+
+
+
+document
+.getElementById(
+"music"
+)
+.innerHTML=
+
+`
+
+BPM:
+
+<div class="value">
+${r.rhythm.BPM.toFixed(1)}
+</div>
+
+
+Key:
+
+${r.tonal.key}
+${r.tonal.scale}
+
+`;
+
+
+
+if(r.stereo.available){
+
+
+document
+.getElementById(
+"stereo"
+)
+.innerHTML=
+
+`
+
+Width:
+
+<div class="value">
+${r.stereo.width.toFixed(2)}
+</div>
+
+Correlation:
+
+${r.stereo.correlation.toFixed(2)}
+
+`;
+
+}
+
+
+
+let fb="";
+
+
+r.feedback.forEach(x=>{
+
+
+fb+=`
+
+<p class="${x.type}">
+
+<b>${x.area}</b><br>
+
+${x.message}
+
+</p>
+
+`;
+
+
+});
+
+
+document
+.getElementById(
+"feedback"
+)
+.innerHTML=fb;
+
+
+
+document
+.getElementById(
+"json"
+)
+.href=data.json;
+
+
+document
+.getElementById(
+"html"
+)
+.href=data.html;
+
+
+}
+
+
+</script>
+
+
+</body>
+
+</html>
